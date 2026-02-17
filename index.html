@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NFX - Photo Vault</title>
+    <style>
+        /* Super Light CSS - Minimal animations */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        /* Simple container */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Cards - No glassmorphism, just solid colors */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo .nfx {
+            font-size: 40px;
+            font-weight: 700;
+            color: #4361ee;
+            letter-spacing: 1px;
+        }
+
+        .logo .tagline {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Input - Simple */
+        .input-box {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 16px;
+            background: #f8fafc;
+            margin: 10px 0;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #4361ee;
+            background: white;
+        }
+
+        /* Buttons - No gradients, just solid */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 8px 0;
+            transition: background 0.1s;
+        }
+
+        .btn-primary {
+            background: #4361ee;
+            color: white;
+        }
+        .btn-primary:active {
+            background: #3046b3;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4361ee;
+            border: 1.5px solid #4361ee;
+        }
+        .btn-secondary:active {
+            background: #f0f4ff;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-danger:active {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-small:active {
+            background: #f1f5f9;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-small {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4361ee;
+        }
+
+        .icon-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 30px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn:active {
+            background: #e2e8f0;
+        }
+
+        /* Stats card */
+        .stats-card {
+            background: #4361ee;
+            color: white;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .stats-number {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stats-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* 2-column grid for actions */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .action-item {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+        }
+        .action-item:active {
+            background: #f1f5f9;
+        }
+
+        .action-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .action-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1e293b;
+        }
+
+        .action-sub {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* File list - Simple */
+        .file-section {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 15px 0;
+        }
+
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .file-header h3 {
+            font-size: 16px;
+            color: #1e293b;
+        }
+
+        .file-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-row {
+            background: white;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .file-size {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .hide-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .hide-btn:active {
+            background: #dc2626;
+        }
+
+        .view-btn {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Photo grid for hidden items */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 15px;
+        }
+
+        .photo-thumb {
+            aspect-ratio: 1;
+            background: #f1f5f9;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-check {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 20px;
+            background: white;
+            border: 2px solid #4361ee;
+            cursor: pointer;
+        }
+
+        .photo-check:checked {
+            background: #4361ee;
+        }
+
+        .placeholder-text {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+            font-size: 14px;
+        }
+
+        /* Password prompt */
+        .password-box {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        /* Hidden section */
+        .hidden-section {
+            margin-top: 15px;
+        }
+
+        /* Bottom bar */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app"></div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal" onclick="this.classList.remove('show')">
+        <span class="modal-close">&times;</span>
+        <img id="modal-img" src="">
+    </div>
+
+    <script>
+        (function() {
+            // Simple state
+            const PASSWORD = '1234';
+            let currentScreen = 'login';
+            
+            // Check login
+            if(sessionStorage.getItem('nfx_logged') === 'yes') {
+                currentScreen = 'main';
+            }
+
+            // Data functions
+            function getPhotos() {
+                return JSON.parse(localStorage.getItem('nfx_photos') || '[]');
+            }
+
+            function savePhotos(photos) {
+                localStorage.setItem('nfx_photos', JSON.stringify(photos));
+            }
+
+            // Render
+            function render() {
+                const app = document.getElementById('app');
+                
+                if(currentScreen === 'login') {
+                    app.innerHTML = getLoginScreen();
+                } else if(currentScreen === 'main') {
+                    app.innerHTML = getMainScreen();
+                } else if(currentScreen === 'hidden') {
+                    app.innerHTML = getHiddenScreen();
+                }
+                
+                attachEvents();
+            }
+
+            // Login screen
+            function getLoginScreen() {
+                return `
+                    <div class="card">
+                        <div class="logo">
+                            <div class="nfx">NFX</div>
+                            <span class="tagline">simple photo vault</span>
+                        </div>
+                        
+                        <input type="password" class="input-box" id="pwdInput" placeholder="Password" value="1234">
+                        
+                        <button class="btn btn-primary" id="loginBtn">Open Vault</button>
+                        
+                        <div style="text-align: center; margin-top: 20px; color: #64748b; font-size: 13px;">
+                            Default: 1234
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Main screen
+            function getMainScreen() {
+                const photos = getPhotos();
+                return `
+                    <div class="card">
+                        <div class="header">
+                            <div class="header-left">
+                                <span class="logo-small">NFX</span>
+                            </div>
+                            <div>
+                                <button class="icon-btn" id="logoutBtn">🚪</button>
+                            </div>
+                        </div>
+
+                        <div class="stats-card">
+                            <div class="stats-number">${photos.length}</div>
+                            <div class="stats-label">Hidden Photos</div>
+                        </div>
+
+                        <div class="action-grid">
+                            <div class="action-item" id="pickPhotos">
+                                <div class="action-icon">📸</div>
+                                <div class="action-title">Hide Photos</div>
+                                <div class="action-sub">from gallery</div>
+                            </div>
+                            <div class="action-item" id="viewHiddenBtn">
+                                <div class="action-icon">🔐</div>
+                                <div class="action-title">View Hidden</div>
+                                <div class="action-sub">${photos.length} items</div>
+                            </div>
+                        </div>
+
+                        <div class="file-section">
+                            <div class="file-header">
+                                <h3>Select Photos</h3>
+                                <button class="btn-small" id="browseBtn">+ Browse</button>
+                            </div>
+                            
+                            <div class="file-grid" id="fileList">
+                                <div class="placeholder-text">
+                                    Tap Browse to select photos
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Hidden screen
+            function getHiddenScreen() {
+                return `
+                    <div class="card">
+                        <div class="header">
+                            <div class="header-left">
+                                <button class="icon-btn" id="backBtn">←</button>
+                                <span class="logo-small">Hidden</span>
+                            </div>
+                            <div>
+                                <button class="icon-btn" id="logoutBtn">🚪</button>
+                            </div>
+                        </div>
+
+                        <div class="password-box" id="pwdBox">
+                            <input type="password" class="input-box" id="hiddenPwd" placeholder="Enter password">
+                            <button class="btn btn-primary" id="unlockBtn">Unlock</button>
+                        </div>
+
+                        <div id="hiddenContent" style="display:none;">
+                            <div class="bottom-bar">
+                                <span>Select photos</span>
+                                <div>
+                                    <button class="btn-small" id="unhideBtn">Unhide</button>
+                                    <button class="btn-small" id="clearBtn" style="color:#ef4444;">Clear All</button>
+                                </div>
+                            </div>
+
+                            <div class="photo-grid" id="photoGrid">
+                                <div class="placeholder-text">No photos</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Events
+            function attachEvents() {
+                // Login
+                if(currentScreen === 'login') {
+                    const loginBtn = document.getElementById('loginBtn');
+                    if(loginBtn) {
+                        loginBtn.onclick = () => {
+                            const pwd = document.getElementById('pwdInput').value;
+                            if(pwd === PASSWORD) {
+                                sessionStorage.setItem('nfx_logged', 'yes');
+                                currentScreen = 'main';
+                                render();
+                            } else {
+                                alert('Wrong password');
+                            }
+                        };
+                    }
+                }
+
+                // Main
+                else if(currentScreen === 'main') {
+                    // Logout
+                    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                        sessionStorage.removeItem('nfx_logged');
+                        currentScreen = 'login';
+                        render();
+                    });
+
+                    // Browse photos
+                    document.getElementById('browseBtn')?.addEventListener('click', () => {
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.multiple = true;
+                        input.accept = 'image/*';
+                        
+                        input.onchange = function(e) {
+                            const files = Array.from(e.target.files);
+                            showFilePreviews(files);
+                        };
+                        
+                        input.click();
+                    });
+
+                    // Pick photos card
+                    document.getElementById('pickPhotos')?.addEventListener('click', () => {
+                        document.getElementById('browseBtn')?.click();
+                    });
+
+                    // View hidden
+                    document.getElementById('viewHiddenBtn')?.addEventListener('click', () => {
+                        currentScreen = 'hidden';
+                        render();
+                    });
+                }
+
+                // Hidden screen
+                else if(currentScreen === 'hidden') {
+                    // Back
+                    document.getElementById('backBtn')?.addEventListener('click', () => {
+                        currentScreen = 'main';
+                        render();
+                    });
+
+                    // Logout
+                    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                        sessionStorage.removeItem('nfx_logged');
+                        currentScreen = 'login';
+                        render();
+                    });
+
+                    // Unlock
+                    document.getElementById('unlockBtn')?.addEventListener('click', () => {
+                        const pwd = document.getElementById('hiddenPwd')?.value;
+                        if(pwd === PASSWORD) {
+                            document.getElementById('pwdBox').style.display = 'none';
+                            document.getElementById('hiddenContent').style.display = 'block';
+                            showHiddenPhotos();
+                        } else {
+                            alert('Wrong password');
+                        }
+                    });
+
+                    // Unhide selected
+                    document.getElementById('unhideBtn')?.addEventListener('click', () => {
+                        const checks = document.querySelectorAll('.photo-check:checked');
+                        if(checks.length === 0) {
+                            alert('Select photos first');
+                            return;
+                        }
+
+                        const indices = Array.from(checks).map(c => parseInt(c.dataset.index));
+                        let photos = getPhotos();
+                        
+                        // Remove from high to low
+                        indices.sort((a,b) => b - a);
+                        indices.forEach(i => photos.splice(i, 1));
+                        
+                        savePhotos(photos);
+                        showHiddenPhotos();
+                    });
+
+                    // Clear all
+                    document.getElementById('clearBtn')?.addEventListener('click', () => {
+                        if(confirm('Delete all hidden photos?')) {
+                            savePhotos([]);
+                            showHiddenPhotos();
+                        }
+                    });
+                }
+            }
+
+            // Show file previews in main screen
+            function showFilePreviews(files) {
+                const list = document.getElementById('fileList');
+                if(!list) return;
+
+                list.innerHTML = '';
+                
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const row = document.createElement('div');
+                        row.className = 'file-row';
+                        row.innerHTML = `
+                            <span class="file-icon">📸</span>
+                            <div class="file-details">
+                                <div class="file-name">${file.name.slice(0, 20)}</div>
+                                <div class="file-size">${(file.size/1024).toFixed(1)} KB</div>
+                            </div>
+                            <button class="hide-btn" data-name="${file.name}" data-url="${e.target.result}">Hide</button>
+                        `;
+                        list.appendChild(row);
+
+                        // Add hide event
+                        row.querySelector('.hide-btn').onclick = function() {
+                            const name = this.dataset.name;
+                            const url = this.dataset.url;
+                            
+                            let photos = getPhotos();
+                            photos.push({
+                                id: Date.now() + Math.random(),
+                                name: name,
+                                url: url,
+                                date: new Date().toLocaleDateString()
+                            });
+                            
+                            savePhotos(photos);
+                            this.closest('.file-row').remove();
+                            
+                            // Update stats
+                            document.querySelector('.stats-number').textContent = photos.length;
+                        };
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Show hidden photos in grid
+            function showHiddenPhotos() {
+                const photos = getPhotos();
+                const grid = document.getElementById('photoGrid');
+                if(!grid) return;
+
+                if(photos.length === 0) {
+                    grid.innerHTML = '<div class="placeholder-text">No hidden photos</div>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+                photos.forEach((photo, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'photo-thumb';
+                    div.innerHTML = `
+                        <img src="${photo.url}" loading="lazy">
+                        <input type="checkbox" class="photo-check" data-index="${index}">
+                    `;
+                    
+                    // View full image on click
+                    div.querySelector('img').onclick = (e) => {
+                        if(!e.target.closest('.photo-check')) {
+                            document.getElementById('modal-img').src = photo.url;
+                            document.getElementById('modal').classList.add('show');
+                        }
+                    };
+                    
+                    grid.appendChild(div);
+                });
+            }
+
+            // Start
+            render();
+        })();
+    </script>
+</body>
+</html>
